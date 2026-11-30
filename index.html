@@ -57,15 +57,15 @@
   .cursor {
     position: fixed;
     width: 12px; height: 12px;
-    background: #1a1a1a;
+    background: #fff;
     border-radius: 50%;
     pointer-events: none;
     z-index: 9999;
     transform: translate(-50%, -50%);
     transition: transform 0.1s ease, width 0.3s ease, height 0.3s ease, background 0.3s ease;
-    mix-blend-mode: multiply;
+    mix-blend-mode: difference;  /* looks dark on light areas and light over the video */
   }
-  .cursor.expand { width: 48px; height: 48px; background: #444; }
+  .cursor.expand { width: 48px; height: 48px; background: #bbb; }
 
   /* NAV */
   nav {
@@ -158,18 +158,34 @@
     padding: 110px 48px 40px;
     overflow: hidden;
   }
+  /* The reel fills the whole front page on every screen (tall phone screens show the middle of
+     each shot). Its poster image shows until it starts, or if the device blocks autoplay. */
   .hero-bg {
     position: absolute;
     inset: 0;
-    background:
-      linear-gradient(to bottom, rgba(248,246,243,0.15) 0%, rgba(248,246,243,0.75) 70%, var(--black) 100%),
-      url('hero-biplane.jpg') center/cover no-repeat;
+    background: #111;
   }
+  .hero-video { display: block; width: 100%; height: 100%; object-fit: cover; }
+  /* darkening layer so the white words stay readable */
   .hero-bg::after {
     content: '';
     position: absolute;
     inset: 0;
-    background: rgba(248,246,243,0.25);
+    background:
+      linear-gradient(to bottom, rgba(0,0,0,0.5) 0%, rgba(0,0,0,0) 24%, rgba(0,0,0,0) 75%, rgba(0,0,0,0.35) 100%),
+      rgba(0,0,0,0.55);
+  }
+  /* phones and narrow windows: leave room under the buttons for Pause and sound */
+  @media (max-width: 900px) {
+    section.hero { padding-bottom: 80px; }
+    .hero .reel-controls { right: 24px; bottom: 20px; }
+  }
+  @media (min-width: 901px) {
+    .hero-bg::after {
+      background:
+        linear-gradient(to bottom, rgba(0,0,0,0.5) 0%, rgba(0,0,0,0) 24%, rgba(0,0,0,0) 75%, rgba(0,0,0,0.35) 100%),
+        linear-gradient(to right, rgba(0,0,0,0.72) 0%, rgba(0,0,0,0.56) 38%, rgba(0,0,0,0.2) 70%, rgba(0,0,0,0.12) 100%);
+    }
   }
   .hero-eyebrow {
     position: relative;
@@ -276,6 +292,48 @@
     background: #1a1a1a;
     animation: scrollLine 1.8s ease-in-out infinite;
   }
+
+  /* White words and menu over the dark front page */
+  .hero .hero-eyebrow,
+  .hero .hero-headline,
+  .hero .hero-headline em,
+  .hero .hero-sub { color: #fff; text-shadow: 0 1px 14px rgba(0,0,0,0.45); }
+  .hero .btn-primary { background: #fff; color: #1a1a1a; }
+  .hero .btn-primary:hover { background: #e6e3de; }
+  .hero .btn-ghost { color: #fff; opacity: 0.9; }
+  .hero .btn-ghost:hover { opacity: 1; }
+  /* over the front page the menu is white; once you scroll, the light bar and dark menu return */
+  nav.over-hero::before { background: none; }
+  nav.over-hero .nav-logo img { filter: brightness(0) invert(1); }
+  nav.over-hero .nav-toggle span { background: #fff; }
+  @media (min-width: 901px) {
+    nav.over-hero .nav-links a { color: #fff; opacity: 0.92; }
+    nav.over-hero .nav-links a:hover { opacity: 1; }
+  }
+  /* Pause and sound buttons for the reel */
+  .reel-controls {
+    position: absolute;
+    right: 48px;
+    bottom: 28px;
+    z-index: 2;
+    display: flex;
+    gap: 12px;
+  }
+  .reel-controls[hidden] { display: none; }
+  .reel-controls button {
+    padding: 10px 18px;
+    border: 1px solid rgba(255,255,255,0.7);
+    border-radius: 30px;
+    background: rgba(0,0,0,0.4);
+    color: #fff;
+    font-family: var(--font-body);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    cursor: none;
+  }
+  .reel-controls button:hover { background: rgba(0,0,0,0.65); }
 
   /* CLIENT TICKER: two staggered rows of names, both drifting right to left */
   .ticker-wrap {
@@ -1105,7 +1163,7 @@
 <div class="cursor" id="cursor"></div>
 
 <!-- NAV -->
-<nav>
+<nav class="over-hero">
   <a href="#" class="nav-logo">
     <img src="logo.png" alt="Draddy.co">
   </a>
@@ -1120,7 +1178,9 @@
 
 <!-- HERO -->
 <section class="hero" id="home">
-  <div class="hero-bg"></div>
+  <div class="hero-bg">
+    <video class="hero-video" id="hero-video" muted loop playsinline preload="none" poster="hero-reel-poster.jpg" src="reel-hero.mp4" aria-hidden="true" tabindex="-1"></video>
+  </div>
   <p class="hero-eyebrow">Worldwide · 20 Years</p>
   <h1 class="hero-headline">
     <em>Make them<br>
@@ -1133,7 +1193,10 @@
     <a href="#reel-video" class="btn-ghost">Watch Reel</a>
     <a href="#work" class="btn-ghost">View Work</a>
   </div>
-  <div class="hero-scroll">Scroll</div>
+  <div class="reel-controls" id="reel-controls" hidden>
+    <button type="button" id="reel-play">Play</button>
+    <button type="button" id="reel-sound">Turn sound on</button>
+  </div>
 </section>
 
 <!-- CLIENT TICKER -->
@@ -1554,9 +1617,46 @@
     window.addEventListener('resize', () => { if (window.innerWidth > 900) setOpen(false); });
   })();
 
+  // Front-page reel: plays silently, pauses when scrolled out of view
+  (function () {
+    const video = document.getElementById('hero-video');
+    const controls = document.getElementById('reel-controls');
+    const playBtn = document.getElementById('reel-play');
+    const soundBtn = document.getElementById('reel-sound');
+    // people who've asked their device for less motion get a still frame until they press Play
+    let wantPlay = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let onScreen = true;
+    video.muted = true;  // browsers only start videos on their own when muted
+    function label() {
+      playBtn.textContent = video.paused ? 'Play' : 'Pause';
+      soundBtn.textContent = video.muted ? 'Turn sound on' : 'Turn sound off';
+    }
+    function sync() {
+      if (wantPlay && onScreen) video.play().catch(label);  // if blocked, the button reads "Play"
+      else video.pause();
+      label();
+    }
+    video.addEventListener('play', label);
+    video.addEventListener('pause', label);
+    video.addEventListener('volumechange', label);
+    playBtn.addEventListener('click', () => { wantPlay = video.paused; sync(); });
+    soundBtn.addEventListener('click', () => {
+      video.muted = !video.muted;
+      if (!video.muted) wantPlay = true;
+      sync();
+    });
+    new IntersectionObserver(entries => {
+      onScreen = entries[entries.length - 1].intersectionRatio >= 0.25;
+      sync();
+    }, { threshold: [0, 0.25] }).observe(document.getElementById('home'));
+    controls.hidden = false;
+    sync();
+  })();
+
   // Nav scroll effect
-  window.addEventListener('scroll', () => {
+  function updateNav() {
     const nav = document.querySelector('nav');
+    nav.classList.toggle('over-hero', window.scrollY <= 80);
     if (window.scrollY > 80) {
       nav.style.background = 'rgba(248,246,243,0.97)';
       nav.style.backdropFilter = 'blur(10px)';
@@ -1566,7 +1666,9 @@
       nav.style.backdropFilter = '';
       nav.style.boxShadow = '';
     }
-  });
+  }
+  window.addEventListener('scroll', updateNav);
+  updateNav();
 </script>
 
 
