@@ -1519,12 +1519,13 @@
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       body: new URLSearchParams(fd).toString()
     });
-    // Copy 2: Web3Forms emails the message to Daniel. This is the one that counts as "sent".
-    const emailDaniel = fetch('https://api.web3forms.com/submit', {
+    // Web3Forms sends the emails. Each access key delivers to one address (free plan), so the
+    // message is sent once per recipient. The keys are public by design, not passwords.
+    const sendEmail = accessKey => fetch('https://api.web3forms.com/submit', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
       body: JSON.stringify({
-        access_key: '23189bd3-01bb-4492-99ce-5a1683c08006',
+        access_key: accessKey,
         subject: 'New message from draddy.co',
         from_name: 'draddy.co contact form',
         name: (fd.get('first-name') + ' ' + fd.get('last-name')).trim(),
@@ -1540,7 +1541,13 @@
       if (!data.success) throw new Error('Email not accepted: ' + data.message);
     });
 
+    // Copy 2: to Daniel (daniel@draddy.co). This is the one that counts as "sent".
+    const emailDaniel = sendEmail('957b6485-b3ec-4b81-b79c-59d950b695b1');
+    // Copy 3: to Dean (best effort)
+    const emailDean = sendEmail('23189bd3-01bb-4492-99ce-5a1683c08006');
+
     saveToNetlify.catch(() => {});
+    emailDean.catch(() => {});
     emailDaniel
     .then(() => {
       confirmEl.style.display = 'block';
