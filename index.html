@@ -175,11 +175,6 @@
       linear-gradient(to bottom, rgba(0,0,0,0.5) 0%, rgba(0,0,0,0) 24%, rgba(0,0,0,0) 75%, rgba(0,0,0,0.35) 100%),
       rgba(0,0,0,0.55);
   }
-  /* phones and narrow windows: leave room under the buttons for Pause and sound */
-  @media (max-width: 900px) {
-    section.hero { padding-bottom: 80px; }
-    .hero .reel-controls { right: 24px; bottom: 20px; }
-  }
   @media (min-width: 901px) {
     .hero-bg::after {
       background:
@@ -298,6 +293,9 @@
   .hero .hero-headline,
   .hero .hero-headline em,
   .hero .hero-sub { color: #fff; text-shadow: 0 1px 14px rgba(0,0,0,0.45); }
+  /* softer headline: the regular (thin) italic in warm off-white with only a faint glow,
+     so it sits in the picture instead of standing off it */
+  .hero .hero-headline em { font-weight: 400; color: rgba(242,237,228,0.9); text-shadow: 0 0 28px rgba(0,0,0,0.3); }
   .hero .btn-primary { background: #fff; color: #1a1a1a; }
   .hero .btn-primary:hover { background: #e6e3de; }
   .hero .btn-ghost { color: #fff; opacity: 0.9; }
@@ -310,31 +308,6 @@
     nav.over-hero .nav-links a { color: #fff; opacity: 0.92; }
     nav.over-hero .nav-links a:hover { opacity: 1; }
   }
-  /* Pause and sound buttons for the reel */
-  .reel-controls {
-    position: absolute;
-    right: 48px;
-    bottom: 28px;
-    z-index: 2;
-    display: flex;
-    gap: 12px;
-  }
-  .reel-controls[hidden] { display: none; }
-  .reel-controls button {
-    padding: 10px 18px;
-    border: 1px solid rgba(255,255,255,0.7);
-    border-radius: 30px;
-    background: rgba(0,0,0,0.4);
-    color: #fff;
-    font-family: var(--font-body);
-    font-size: 11px;
-    font-weight: 500;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    cursor: none;
-  }
-  .reel-controls button:hover { background: rgba(0,0,0,0.65); }
-
   /* CLIENT TICKER: two staggered rows of names, both drifting right to left */
   .ticker-wrap {
     background: #eeebe7;
@@ -516,7 +489,7 @@
   .about-body strong { color: #111; font-weight: 500; }
   .about-stats {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(2, 1fr);
     gap: 2px;
     margin-top: 52px;
     border-top: 1px solid rgba(0,0,0,0.1);
@@ -1159,7 +1132,7 @@
     }
     .nav-open .nav-links { display: flex; }
     .nav-links a { display: block; padding: 16px 28px; font-size: 13px; opacity: 1; }
-    .about-stats { grid-template-columns: repeat(3, 1fr); }
+    .about-stats { grid-template-columns: repeat(2, 1fr); }
     .reel-video-wrap { padding: 0 24px; }
   }
 </style>
@@ -1185,7 +1158,7 @@
 <!-- HERO -->
 <section class="hero" id="home">
   <div class="hero-bg">
-    <video class="hero-video" id="hero-video" autoplay muted loop playsinline preload="auto" poster="hero-reel-poster.jpg" src="reel-hero.mp4" aria-hidden="true" tabindex="-1"></video>
+    <video class="hero-video" id="hero-video" autoplay muted loop playsinline preload="auto" poster="hero-reel-poster.jpg" src="reel-hero-v3.mp4" aria-hidden="true" tabindex="-1"></video>
   </div>
   <p class="hero-eyebrow">Worldwide · 20 Years</p>
   <h1 class="hero-headline">
@@ -1198,10 +1171,6 @@
     <a href="#contact" class="btn-primary">Start a Project</a>
     <a href="#reel-video" class="btn-ghost">Watch Reel</a>
     <a href="#work" class="btn-ghost">View Work</a>
-  </div>
-  <div class="reel-controls" id="reel-controls" hidden>
-    <button type="button" id="reel-play">Play</button>
-    <button type="button" id="reel-sound">Turn sound on</button>
   </div>
 </section>
 
@@ -1255,10 +1224,6 @@
         <div class="stat">
           <div class="stat-num">20</div>
           <div class="stat-label">Years in Production</div>
-        </div>
-        <div class="stat">
-          <div class="stat-num">7</div>
-          <div class="stat-label">Continents Worked</div>
         </div>
         <div class="stat">
           <div class="stat-num">50+</div>
@@ -1642,45 +1607,25 @@
   // Front-page reel: plays silently, pauses when scrolled out of view
   (function () {
     const video = document.getElementById('hero-video');
-    const controls = document.getElementById('reel-controls');
-    const playBtn = document.getElementById('reel-play');
-    const soundBtn = document.getElementById('reel-sound');
-    // people who've asked their device for less motion get a still frame until they press Play
-    let wantPlay = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // people who've asked their device for less motion get a still frame instead
+    const wantPlay = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let onScreen = true;
     video.muted = true;  // browsers only start videos on their own when muted
-    if (!wantPlay) video.removeAttribute('autoplay');
-    function label() {
-      playBtn.textContent = video.paused ? 'Play' : 'Pause';
-      soundBtn.textContent = video.muted ? 'Turn sound on' : 'Turn sound off';
+    if (!wantPlay) { video.removeAttribute('autoplay'); video.pause(); }
+    // if the device blocks it (some power-saving modes do), the still frame stays up
+    function play() {
+      if (wantPlay && onScreen && video.paused) video.play().catch(() => {});
     }
-    function sync() {
-      if (wantPlay && onScreen) video.play().catch(label);  // if blocked, the button reads "Play"
-      else video.pause();
-      label();
-    }
-    video.addEventListener('play', label);
-    video.addEventListener('pause', label);
-    video.addEventListener('volumechange', label);
     // backups if the first try didn't start it: try again once enough has downloaded,
-    // and on the visitor's first tap anywhere other than the two buttons
-    function retry() {
-      if (wantPlay && onScreen && video.paused) video.play().catch(label);
-    }
-    video.addEventListener('canplay', retry);
-    document.addEventListener('touchend', e => { if (!controls.contains(e.target)) retry(); }, { passive: true });
-    playBtn.addEventListener('click', () => { wantPlay = video.paused; sync(); });
-    soundBtn.addEventListener('click', () => {
-      video.muted = !video.muted;
-      if (!video.muted) wantPlay = true;
-      sync();
-    });
+    // and on the visitor's next tap or click anywhere
+    video.addEventListener('canplay', play);
+    document.addEventListener('touchend', play, { passive: true });
+    document.addEventListener('click', play);
     new IntersectionObserver(entries => {
       onScreen = entries[entries.length - 1].intersectionRatio >= 0.25;
-      sync();
+      if (onScreen) play(); else video.pause();
     }, { threshold: [0, 0.25] }).observe(document.getElementById('home'));
-    controls.hidden = false;
-    sync();
+    play();
   })();
 
   // Nav scroll effect
