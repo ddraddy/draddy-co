@@ -656,8 +656,9 @@
   .work-item:nth-child(5) { grid-column: span 3; }
   .work-item:nth-child(6) { grid-column: span 3; }
   .work-item:nth-child(7) { grid-column: span 3; }
-  .work-item:nth-child(8) { grid-column: span 12; }
-  .work-item:nth-child(8) .work-thumb { aspect-ratio: 21/9; }
+  .work-item:nth-child(8),
+  .work-item:nth-child(9) { grid-column: span 6; }
+  .work-item:nth-child(10) { grid-column: span 12; }
   .work-thumb {
     width: 100%;
     aspect-ratio: 16/10;
@@ -667,6 +668,9 @@
     transition: filter 0.5s ease, transform 0.6s ease;
   }
   .work-item:nth-child(1) .work-thumb { aspect-ratio: 16/11; }
+  .work-item:nth-child(8) .work-thumb,
+  .work-item:nth-child(9) .work-thumb { aspect-ratio: 4/3; }
+  .work-item:nth-child(10) .work-thumb { aspect-ratio: 21/9; }
   /* On wide screens the lead tile is as tall as the two stacked tiles beside it,
      so let its photo fill the whole tile (no empty strip under the picture) */
   @media (min-width: 901px) {
@@ -1131,8 +1135,10 @@
     .work-item:nth-child(5),
     .work-item:nth-child(6),
     .work-item:nth-child(7),
-    .work-item:nth-child(8) { grid-column: span 12; }
-    .work-item:nth-child(8) .work-thumb { aspect-ratio: 16/10; }
+    .work-item:nth-child(8),
+    .work-item:nth-child(9),
+    .work-item:nth-child(10) { grid-column: span 12; }
+    .work-item:nth-child(10) .work-thumb { aspect-ratio: 16/10; }
     .work-header { flex-direction: column; gap: 24px; align-items: flex-start; }
     footer { flex-direction: column; gap: 24px; text-align: center; }
     .about-accent, .about-accent-2 { display: none; }
@@ -1332,6 +1338,22 @@
         <div class="work-client">On Location</div>
         <div class="work-title">Behind the Scenes</div>
         <div class="work-type">Desert shoot</div>
+      </div>
+    </div>
+    <div class="work-item">
+      <img class="work-thumb" src="work-lemonade.jpg" alt="Large overhead diffusion and lights around a lemonade stand set in a front yard" loading="lazy">
+      <div class="work-overlay">
+        <div class="work-client">On Location</div>
+        <div class="work-title">Behind the Scenes</div>
+        <div class="work-type">Lemonade stand set</div>
+      </div>
+    </div>
+    <div class="work-item">
+      <img class="work-thumb" src="work-warehouse.jpg" alt="A performer on a glossy platform in front of a white wall, lit from above in a dark warehouse" loading="lazy">
+      <div class="work-overlay">
+        <div class="work-client">Production</div>
+        <div class="work-title">Behind the Scenes</div>
+        <div class="work-type">Warehouse set</div>
       </div>
     </div>
     <div class="work-item">
