@@ -1179,7 +1179,7 @@
 <!-- HERO -->
 <section class="hero" id="home">
   <div class="hero-bg">
-    <video class="hero-video" id="hero-video" muted loop playsinline preload="none" poster="hero-reel-poster.jpg" src="reel-hero.mp4" aria-hidden="true" tabindex="-1"></video>
+    <video class="hero-video" id="hero-video" autoplay muted loop playsinline preload="auto" poster="hero-reel-poster.jpg" src="reel-hero.mp4" aria-hidden="true" tabindex="-1"></video>
   </div>
   <p class="hero-eyebrow">Worldwide · 20 Years</p>
   <h1 class="hero-headline">
@@ -1627,6 +1627,7 @@
     let wantPlay = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let onScreen = true;
     video.muted = true;  // browsers only start videos on their own when muted
+    if (!wantPlay) video.removeAttribute('autoplay');
     function label() {
       playBtn.textContent = video.paused ? 'Play' : 'Pause';
       soundBtn.textContent = video.muted ? 'Turn sound on' : 'Turn sound off';
@@ -1639,6 +1640,13 @@
     video.addEventListener('play', label);
     video.addEventListener('pause', label);
     video.addEventListener('volumechange', label);
+    // backups if the first try didn't start it: try again once enough has downloaded,
+    // and on the visitor's first tap anywhere other than the two buttons
+    function retry() {
+      if (wantPlay && onScreen && video.paused) video.play().catch(label);
+    }
+    video.addEventListener('canplay', retry);
+    document.addEventListener('touchend', e => { if (!controls.contains(e.target)) retry(); }, { passive: true });
     playBtn.addEventListener('click', () => { wantPlay = video.paused; sync(); });
     soundBtn.addEventListener('click', () => {
       video.muted = !video.muted;
