@@ -3,22 +3,22 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Draddy — Video Production</title>
+<title>Draddy.co — Video Production</title>
 <meta name="description" content="Film and creative house built to connect the people who matter to you most. Full-spectrum content from concept to screen. Based in Atlanta and Los Angeles, working everywhere.">
 <meta name="theme-color" content="#f8f6f3">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <!-- Link-sharing preview. The image address must be a full web address. -->
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Draddy">
-<meta property="og:title" content="Draddy — Make them feel Something">
+<meta property="og:site_name" content="Draddy.co">
+<meta property="og:title" content="Draddy.co — Make them feel Something">
 <meta property="og:description" content="Film and creative house built to connect the people who matter to you most. Full-spectrum content from concept to screen.">
 <meta property="og:url" content="https://draddy.co/">
 <meta property="og:image" content="https://draddy.co/share-preview.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Draddy — Make them feel Something">
+<meta name="twitter:title" content="Draddy.co — Make them feel Something">
 <meta name="twitter:description" content="Film and creative house built to connect the people who matter to you most. Full-spectrum content from concept to screen.">
 <meta name="twitter:image" content="https://draddy.co/share-preview.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -298,8 +298,6 @@
   .hero .hero-headline em { font-weight: 400; color: rgba(242,237,228,0.9); text-shadow: 0 0 28px rgba(0,0,0,0.3); }
   .hero .btn-primary { background: #fff; color: #1a1a1a; }
   .hero .btn-primary:hover { background: #e6e3de; }
-  .hero .btn-ghost { color: #fff; opacity: 0.9; }
-  .hero .btn-ghost:hover { opacity: 1; }
   /* over the front page the menu is white; once you scroll, the light bar and dark menu return */
   nav.over-hero::before { background: none; }
   nav.over-hero .nav-logo img { filter: brightness(0) invert(1); }
@@ -375,6 +373,8 @@
 
   /* SECTION SHARED */
   section { padding: 120px 48px; }
+  /* menu links stop each section a little lower, so its top clears the fixed menu bar */
+  #about, #work, #capabilities, #contact { scroll-margin-top: 56px; }
   .section-label {
     font-size: 10px;
     font-weight: 500;
@@ -750,38 +750,13 @@
     gap: 80px;
     max-width: 1300px;
     margin: 0 auto;
-    align-items: start;
+    align-items: center;
   }
   .cap-intro {
-    font-size: 16px;
-    line-height: 1.85;
+    font-size: clamp(16px, 1.8vw, 24px);
+    line-height: 1.8;
     color: rgba(26,26,26,0.65);
-    margin-top: 32px;
   }
-  .cap-list { margin-top: 64px; }
-  .cap-category { margin-bottom: 40px; }
-  .cap-category-name {
-    font-size: 10px;
-    letter-spacing: 0.28em;
-    text-transform: uppercase;
-    color: #555;
-    margin-bottom: 16px;
-    padding-bottom: 12px;
-    border-bottom: 1px solid rgba(0,0,0,0.12);
-  }
-  .cap-items {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-  .cap-item {
-    font-size: 13px;
-    color: #444;
-    background: #e8e5e1;
-    padding: 6px 14px;
-    transition: background 0.2s, color 0.2s;
-  }
-  .cap-item:hover { background: #1a1a1a; color: #f8f6f3; }
 
   /* CONTACT */
   #contact {
@@ -790,11 +765,11 @@
     overflow: hidden;
   }
   #contact::before {
-    content: 'DRADDY';
+    content: 'DRADDY.CO';
     position: absolute;
-    bottom: -40px; right: -20px;
+    bottom: -0.2em; right: 12px;
     font-family: var(--font-display);
-    font-size: 200px;
+    font-size: min(200px, 20vw);
     letter-spacing: 0.06em;
     color: rgba(0,0,0,0.03);
     pointer-events: none;
@@ -1093,6 +1068,8 @@
   @media (max-width: 900px) {
     nav { padding: 24px; }
     section { padding: 80px 24px; }
+    #about, #capabilities, #contact { scroll-margin-top: 104px; }
+    #work { scroll-margin-top: 64px; }
     .hero { padding: 110px 24px 32px; }
     :root { --ticker-h: 132px; }
     .ticker-wrap { --ticker-row-h: 42px; }
@@ -1100,6 +1077,7 @@
     .ticker-item { font-size: 16px; padding: 0 24px; }
     .hero-scroll { display: none; }
     .about, .cap-grid, .contact-inner { grid-template-columns: 1fr; gap: 48px; }
+    .cap-grid { gap: 32px; }
     .services-grid { grid-template-columns: 1fr; }
     .work-item:nth-child(1) { grid-column: span 12; }
     .work-item:nth-child(2),
@@ -1150,7 +1128,7 @@
   <ul class="nav-links" id="nav-menu">
     <li><a href="#about">About</a></li>
     <li><a href="#work">Work</a></li>
-    <li><a href="#capabilities">Capabilities</a></li>
+    <li><a href="#capabilities">Roles</a></li>
     <li><a href="#contact">Contact</a></li>
   </ul>
 </nav>
@@ -1169,8 +1147,6 @@
   <p class="hero-sub">Film and creative house built to connect the people who matter to you most. Full-spectrum content from concept to screen. Trusted creative partner to the world's most recognizable brands.</p>
   <div class="hero-cta">
     <a href="#contact" class="btn-primary">Start a Project</a>
-    <a href="#reel-video" class="btn-ghost">Watch Reel</a>
-    <a href="#work" class="btn-ghost">View Work</a>
   </div>
 </section>
 
@@ -1245,7 +1221,7 @@
   </div>
   <div class="reel-video-wrap reveal" id="reel-video">
     <div class="reel-video-frame">
-      <iframe src="https://www.youtube-nocookie.com/embed/YqQAwoolpDk" title="Draddy — TBD Creative 2026 Reel" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+      <iframe src="https://www.youtube-nocookie.com/embed/YqQAwoolpDk" title="Draddy.co 2026 Reel" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
     </div>
   </div>
   <div class="work-grid">
@@ -1355,47 +1331,9 @@
     <div class="reveal">
       <div class="section-label">Full Capability</div>
       <h2 class="section-title">EVERY<br>ROLE.<br><em>One partner.</em></h2>
-      <p class="cap-intro">What sets Draddy apart isn't any single skill — it's the ability to step into any seat on the production, or lead the entire effort from the first creative call through the final delivery. Clients get one trusted point of contact who understands the whole picture.</p>
     </div>
-    <div class="cap-list reveal">
-      <div class="cap-category">
-        <div class="cap-category-name">Production Leadership</div>
-        <div class="cap-items">
-          <span class="cap-item">Executive Producer</span>
-          <span class="cap-item">Director</span>
-          <span class="cap-item">Assistant Director</span>
-          <span class="cap-item">Production Manager</span>
-          <span class="cap-item">RFP & Negotiations</span>
-          <span class="cap-item">Stakeholder Presentations</span>
-          <span class="cap-item">Scheduling</span>
-          <span class="cap-item">Site Management</span>
-        </div>
-      </div>
-      <div class="cap-category">
-        <div class="cap-category-name">Camera & Capture</div>
-        <div class="cap-items">
-          <span class="cap-item">Director of Photography</span>
-          <span class="cap-item">Camera Operator</span>
-          <span class="cap-item">Drone / Aerial</span>
-          <span class="cap-item">Dolly Camera</span>
-          <span class="cap-item">Lighting Design</span>
-          <span class="cap-item">Audio</span>
-          <span class="cap-item">File Management</span>
-        </div>
-      </div>
-      <div class="cap-category">
-        <div class="cap-category-name">Creative & Content</div>
-        <div class="cap-items">
-          <span class="cap-item">Content Strategy</span>
-          <span class="cap-item">Scriptwriting</span>
-          <span class="cap-item">Talent Acquisition</span>
-          <span class="cap-item">Storyboarding</span>
-          <span class="cap-item">Post Production</span>
-          <span class="cap-item">Editing</span>
-          <span class="cap-item">Color & Audio Mix</span>
-          <span class="cap-item">Publishing</span>
-        </div>
-      </div>
+    <div class="reveal">
+      <p class="cap-intro">What sets Draddy.co apart isn't any single skill — it's the ability to step into any seat on the production, or lead the entire effort from the first creative call through the final delivery. Clients get one trusted point of contact who understands the whole picture.</p>
     </div>
   </div>
 </section>
@@ -1414,7 +1352,7 @@
         </div>
         <div class="contact-row">
           <span class="contact-row-label">Represented As</span>
-          <span class="contact-row-val">TBD Creative / Draddy</span>
+          <span class="contact-row-val">Draddy.co</span>
         </div>
         <div class="contact-row">
           <span class="contact-row-label">Connect</span>
@@ -1453,7 +1391,7 @@
           <textarea name="message" class="form-textarea" placeholder="Brief description, timeline, scope..."></textarea>
         </div>
         <button type="submit" class="form-submit">Send Message →</button>
-        <div id="form-confirm" style="display:none;margin-top:16px;font-size:13px;color:#333;letter-spacing:0.1em;">Message received — Draddy will be in touch shortly.</div>
+        <div id="form-confirm" style="display:none;margin-top:16px;font-size:13px;color:#333;letter-spacing:0.1em;">Message received — Draddy.co will be in touch shortly.</div>
         <div id="form-error" style="display:none;margin-top:16px;font-size:13px;color:#c23b22;letter-spacing:0.1em;">Sorry, your message didn’t go through. Please try again in a moment.</div>
       </form>
     </div>
@@ -1465,7 +1403,7 @@
   <div class="footer-logo">
     <img src="logo.png" alt="Draddy.co">
   </div>
-  <div class="footer-copy">© 2026 TBD Creative · Daniel Draddy · All rights reserved</div>
+  <div class="footer-copy">© 2026 Draddy.co · All rights reserved</div>
   <ul class="footer-links">
     <li><a href="#about">About</a></li>
     <li><a href="#work">Work</a></li>
@@ -1481,7 +1419,7 @@
     cursor.style.left = e.clientX + 'px';
     cursor.style.top = e.clientY + 'px';
   });
-  document.querySelectorAll('a, button, .service-card, .work-item, .cap-item, .bridge-chip').forEach(el => {
+  document.querySelectorAll('a, button, .service-card, .work-item, .bridge-chip').forEach(el => {
     el.addEventListener('mouseenter', () => cursor.classList.add('expand'));
     el.addEventListener('mouseleave', () => cursor.classList.remove('expand'));
   });
