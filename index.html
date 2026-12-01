@@ -625,13 +625,15 @@
   .work-item:nth-child(1) { grid-column: span 7; grid-row: span 2; }
   .work-item:nth-child(2) { grid-column: span 5; }
   .work-item:nth-child(3) { grid-column: span 5; }
-  .work-item:nth-child(4) { grid-column: span 3; }
-  .work-item:nth-child(5) { grid-column: span 3; }
-  .work-item:nth-child(6) { grid-column: span 3; }
-  .work-item:nth-child(7) { grid-column: span 3; }
-  .work-item:nth-child(8),
-  .work-item:nth-child(9) { grid-column: span 6; }
-  .work-item:nth-child(10) { grid-column: span 12; }
+  /* the film poster (5th) stands two rows tall in the middle, two photos on each side */
+  .work-item:nth-child(4),
+  .work-item:nth-child(6),
+  .work-item:nth-child(7),
+  .work-item:nth-child(8) { grid-column: span 4; }
+  .work-item:nth-child(5) { grid-column: span 4; grid-row: span 2; }
+  .work-item:nth-child(9),
+  .work-item:nth-child(10) { grid-column: span 6; }
+  .work-item:nth-child(11) { grid-column: span 12; }
   .work-thumb {
     width: 100%;
     aspect-ratio: 16/10;
@@ -641,13 +643,14 @@
     transition: filter 0.5s ease, transform 0.6s ease;
   }
   .work-item:nth-child(1) .work-thumb { aspect-ratio: 16/11; }
-  .work-item:nth-child(8) .work-thumb,
-  .work-item:nth-child(9) .work-thumb { aspect-ratio: 4/3; }
-  .work-item:nth-child(10) .work-thumb { aspect-ratio: 21/9; }
+  .work-item:nth-child(n+4) .work-thumb { aspect-ratio: 4/3; }
+  .work-item:nth-child(5) .work-thumb { aspect-ratio: 2/3; filter: none; }
+  .work-item:nth-child(11) .work-thumb { aspect-ratio: 21/9; }
   /* On wide screens the lead tile is as tall as the two stacked tiles beside it,
      so let its photo fill the whole tile (no empty strip under the picture) */
   @media (min-width: 901px) {
     .work-item:nth-child(1) .work-thumb { height: 100%; aspect-ratio: auto; object-position: 25% center; }
+    .work-item:nth-child(5) .work-thumb { height: 100%; aspect-ratio: auto; }
   }
   .work-item:hover .work-thumb {
     filter: grayscale(0%) brightness(0.75);
@@ -1079,17 +1082,9 @@
     .about, .cap-grid, .contact-inner { grid-template-columns: 1fr; gap: 48px; }
     .cap-grid { gap: 32px; }
     .services-grid { grid-template-columns: 1fr; }
-    .work-item:nth-child(1) { grid-column: span 12; }
-    .work-item:nth-child(2),
-    .work-item:nth-child(3) { grid-column: span 12; }
-    .work-item:nth-child(4),
-    .work-item:nth-child(5),
-    .work-item:nth-child(6),
-    .work-item:nth-child(7),
-    .work-item:nth-child(8),
-    .work-item:nth-child(9),
-    .work-item:nth-child(10) { grid-column: span 12; }
-    .work-item:nth-child(10) .work-thumb { aspect-ratio: 16/10; }
+    .work-item:nth-child(n) { grid-column: span 12; }
+    .work-item:nth-child(5) { grid-row: auto; width: 100%; max-width: 480px; justify-self: center; }
+    .work-item:nth-child(11) .work-thumb { aspect-ratio: 16/10; }
     .work-header { flex-direction: column; gap: 24px; align-items: flex-start; }
     footer { flex-direction: column; gap: 24px; text-align: center; }
     .about-accent, .about-accent-2 { display: none; }
@@ -1255,6 +1250,14 @@
         <div class="work-client">On Location</div>
         <div class="work-title">Behind the Scenes</div>
         <div class="work-type">Coral nursery</div>
+      </div>
+    </div>
+    <div class="work-item">
+      <img class="work-thumb" src="work-beautiful-girl.jpg" alt="Poster for the film Beautiful Girl: a pale-haired figure with glowing eyes peering over a dark edge" loading="lazy">
+      <div class="work-overlay">
+        <div class="work-client">Film</div>
+        <div class="work-title">Beautiful Girl</div>
+        <div class="work-type">Produced by Daniel Draddy</div>
       </div>
     </div>
     <div class="work-item">
